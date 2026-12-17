@@ -9,7 +9,7 @@ const WRAPS=[
  [379,219,0,58],[381,323,0,62],       // 중지
  [483,265,.1,54],[471,362,.1,58],     // 약지
  [596,396,.49,50],[569,450,.49,54],   // 새끼
- [158,550,-.73,56]                    // 엄지
+ [152,532,-.45,72]                    // 엄지 (마디를 가로질러 감싸도록)
 ];
 // 손톱 뿌리 위치와 손가락 기울기: 엄지, 검지, 중지, 약지, 새끼 (젤리가 손톱에는 묻지 않게)
 const NAILS=[[123,498,-.73],[250,212,-.13],[379,162,0],[492,215,.1],[615,360,.49]];
@@ -48,7 +48,7 @@ function status(){
  document.querySelectorAll('#navi span').forEach((e,i)=>{e.className=i<step?'done':i==step?'now':'';e.setAttribute('aria-current',i==step?'step':'false')})
 }
 function next(){
- if(step==0)fall={a:REST[0],b:REST[1],v:0,r:0,o:1,wait:18}; // 다 감으면 메인 붕대가 아래로 떨어집니다
+ if(step==0)fall={a:pos[0],b:pos[1],v:0,r:0,o:1,wait:24}; // 다 감으면 메인 붕대가 아래로 떨어집니다
  step++;down=false;pos=step==1?[420,600]:[420,640];
  if(step==4)left=new Set(CELLS.keys()); // 수건으로 닦아야 할 자리
  if(step==5)celebrate();
@@ -63,30 +63,48 @@ function room(){
  x.fillStyle='#d48ae6';x.beginPath();x.ellipse(375,1010,560,250,0,0,7);x.fill()
 }
 
-// 손가락에 감긴 붕대 한 겹. p는 감긴 정도(0~1), k는 스며든 세럼 방울 수
+// 거즈 붕대 무늬: 하얀 바탕에 가로·세로 실이 촘촘히 엮인 결 (한 번만 만들어 둡니다)
+let weave=null;
+function makeWeave(){
+ const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+ let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ g.fillStyle='#ffffff';g.fillRect(0,0,96,96);
+ for(let i=0;i<96;i+=3){g.fillStyle=`rgba(150,148,155,${.04+r()*.09})`;g.fillRect(0,i+r(),96,1)} // 가로 실
+ for(let i=0;i<96;i+=3){g.fillStyle=`rgba(150,148,155,${.03+r()*.08})`;g.fillRect(i+r(),0,1,96)} // 세로 실
+ for(let i=0;i<70;i++){g.fillStyle=`rgba(255,255,255,${.55+r()*.45})`;g.fillRect(r()*96,r()*96,2+r()*8,1+r())} // 도톰한 실 뭉침
+ for(let i=0;i<45;i++){g.fillStyle=`rgba(140,136,145,${.06+r()*.1})`;g.fillRect(r()*96,r()*96,1,2+r()*5)} // 실 사이 그늘
+ weave=x.createPattern(c,'repeat');
+}
+// 손가락에 감긴 거즈 붕대 한 겹. p는 감긴 정도(0~1), k는 스며든 세럼 방울 수
 function wrap([a,b,r,w],p,k){
- const h=44;w+=6; // 손가락보다 살짝 넓게 감아 줍니다
+ if(!weave)makeWeave();
+ const h=Math.round(w*.92);w+=14; // 손가락보다 조금 넓고 도톰하게 감아 줍니다
+ let s=Math.floor(a*7+b*13)%2147483646+1;const rnd=()=>(s=(s*16807)%2147483647)/2147483647; // 자리마다 늘 같은 올 풀린 모양
  x.save();x.translate(a,b);x.rotate(r);
- // 둥근 손가락을 감싼 모양이 나도록 위아래 가장자리를 살짝 휘게 합니다
- const edge=new Path2D();
- edge.moveTo(-w/2,-h/2);edge.quadraticCurveTo(0,-h/2+7,w/2,-h/2);edge.lineTo(w/2,h/2);
- edge.quadraticCurveTo(0,h/2+7,-w/2,h/2);edge.closePath();
- x.save();x.clip(edge);
- x.beginPath();x.rect(-w/2,-h,w*p,h*2);x.clip(); // 감는 중에는 왼쪽부터 드러납니다
- x.fillStyle='#fdfcfa';x.fillRect(-w/2,-h,w,h*2);
- x.globalAlpha=.7;x.drawImage(band,band.width*.25,band.height*.08,band.width*.3,band.height*.84,-w/2,-h/2-2,w,h+12);x.globalAlpha=1; // 거즈 결
+ // 둥근 손가락을 감싼 모양 + 올이 살짝 풀린 거친 가장자리
+ const edge=new Path2D(),N=Math.ceil(w/4);
+ for(let i=0;i<=N;i++){const u=-w/2+w*i/N,c=1-(2*u/w)**2;edge[i?'lineTo':'moveTo'](u,-h/2+6*c+(rnd()-.5)*1.8)}
+ edge.lineTo(w/2+(rnd()-.5)*2,0);
+ for(let i=N;i>=0;i--){const u=-w/2+w*i/N,c=1-(2*u/w)**2;edge.lineTo(u,h/2+6*c+(rnd()-.5)*1.8)}
+ edge.lineTo(-w/2+(rnd()-.5)*2,0);edge.closePath();
+ x.save();x.beginPath();x.rect(-w/2-4,-h,(w+8)*p,h*2);x.clip(); // 감는 중에는 왼쪽부터 드러납니다
+ x.save();x.shadowColor='#5a3d5a66';x.shadowBlur=8;x.shadowOffsetY=4;x.fillStyle='#ffffff';x.fill(edge);x.restore(); // 손가락 위에 뜬 두께감
+ x.clip(edge);
+ x.fillStyle=weave;x.fillRect(-w/2-4,-h,w+8,h*2);
+ x.strokeStyle='rgba(160,155,165,.25)';x.lineWidth=1.2; // 여러 번 겹쳐 감긴 주름
+ for(const f of[-.22,.08,.3]){x.beginPath();x.moveTo(-w/2,h*f+5);x.quadraticCurveTo(0,h*f-2+rnd()*4,w/2,h*f-4+rnd()*3);x.stroke()}
+ x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.5;
+ for(const f of[-.18,.12,.34]){x.beginPath();x.moveTo(-w/2,h*f+6);x.quadraticCurveTo(0,h*f,w/2,h*f-3);x.stroke()}
  if(k){ // 붕대에 번진 세럼
   const s=Math.min(k,DROPS)/DROPS,g=x.createRadialGradient(0,2,2,0,2,8+w*.42*s);
   g.addColorStop(0,`rgba(205,40,85,${.5+.35*s})`);g.addColorStop(.55,`rgba(222,70,105,${.35+.25*s})`);g.addColorStop(1,'rgba(230,100,130,0)');
   x.fillStyle=g;x.fillRect(-w/2,-h,w,h*2)
  }
- const g=x.createLinearGradient(-w/2,0,w/2,0); // 원통처럼 보이는 그림자
- g.addColorStop(0,'#8a7b7d66');g.addColorStop(.2,'#0000');g.addColorStop(.5,'#ffffff55');g.addColorStop(.85,'#0000');g.addColorStop(1,'#8a7b7d77');
+ const g=x.createLinearGradient(-w/2,0,w/2,0); // 원통처럼 보이는 은은한 그림자
+ g.addColorStop(0,'#8a7e8a55');g.addColorStop(.14,'#0000');g.addColorStop(.45,'#ffffff66');g.addColorStop(.88,'#0000');g.addColorStop(1,'#8a7e8a5e');
  x.fillStyle=g;x.fillRect(-w/2,-h,w,h*2);
- x.strokeStyle='#cfc8c2';x.lineWidth=1.5; // 겹쳐 감긴 자국
- x.beginPath();x.moveTo(-w/2,h*.2);x.quadraticCurveTo(0,0,w/2,-h*.15);x.stroke();
  x.restore();
- if(p>=1){x.strokeStyle='#b8aea8';x.lineWidth=1;x.stroke(edge)}
+ if(p>=1){x.strokeStyle='rgba(170,160,168,.7)';x.lineWidth=1;x.stroke(edge)}
  x.restore()
 }
 
@@ -171,7 +189,7 @@ function rub(a,b){
 // 메인 붕대가 아래로 서서히 떨어집니다
 function dropBand(){
  if(!fall)return;
- if(fall.wait>0)fall.wait--;
+ if(fall.wait>0){fall.wait--;fall.a+=(REST[0]-fall.a)*.2;fall.b+=(REST[1]-fall.b)*.2} // 손목 자리로 돌아온 뒤 떨어집니다
  else{fall.v+=.18;fall.b+=fall.v;fall.r+=.006;fall.o=Math.max(0,fall.o-.012)}
  const w=180,h=w*band.height/band.width;
  x.save();x.globalAlpha=fall.o;x.translate(fall.a,fall.b);x.rotate(fall.r);
@@ -232,18 +250,12 @@ function box([a,b,r,w]){x.save();x.translate(a,b);x.rotate(r);x.setLineDash([10,
 function tool(){
  const[a,b]=pos;
  if(step==0){
-  // 메인 붕대는 다 감을 때까지 아래 제자리에 있습니다
+  // 손목의 메인 붕대를 끌어다 마디마다 감고, 손을 떼면 다시 손목 자리로 돌아옵니다
+  if(!down){pos[0]+=(REST[0]-pos[0])*.18;pos[1]+=(REST[1]-pos[1])*.18}
   const w=180,h=w*band.height/band.width;
-  x.save();x.translate(...REST);
+  x.save();x.translate(a,b);x.rotate(down?Math.sin(t*.3)*.05:0);
   x.shadowColor='#5a3d7a44';x.shadowBlur=12;x.shadowOffsetY=6;
-  x.drawImage(band,-w/2,-h/2,w,h);x.restore();
-  // 끌고 있는 동안에는 작은 붕대 조각이 손가락을 따라옵니다
-  if(down&&!anim){
-   const s=100,k=s*band.height/band.width;
-   x.save();x.translate(a,b);x.rotate(Math.sin(t*.3)*.06);
-   x.shadowColor='#5a3d7a44';x.shadowBlur=10;x.shadowOffsetY=5;
-   x.drawImage(band,-s/2,-k/2,s,k);x.restore()
-  }
+  x.drawImage(band,-w/2,-h/2,w,h);x.restore()
  }
  if(step==4){ // 수건: 문지르는 동안 꾹꾹 눌리듯 움직입니다
   const h=230,w=towel.width*h/towel.height;

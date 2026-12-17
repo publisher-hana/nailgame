@@ -18,11 +18,53 @@ button:focus-visible{outline:3px solid var(--ink)}
 .shelf img{width:100%;max-width:180px;height:160px;object-fit:contain;object-position:bottom;display:block;margin:auto}
 .shelf button:active img{transform:scale(.95)}
 [hidden]{display:none!important}
-#navi{display:flex;justify-content:center;gap:4px;max-width:600px;margin:4px auto}
+#navi{display:flex;justify-content:center;gap:16px;max-width:600px;margin:4px auto}
 #navi span{position:relative;flex:1;max-width:72px;opacity:.45}
 #navi img{width:100%;display:block}
 #navi .now{opacity:1;transform:scale(1.15)}
 #navi .done{opacity:1}
 #navi .done::after{content:"✔";position:absolute;right:0;top:0;background:#2a9d4b;color:#fff;border-radius:50%;width:18px;height:18px;font:13px/18px sans-serif}
+#navi span{
+  position:relative;
+  flex:1;
+  max-width:72px;
+  opacity:.45;
+  width: 80px;
+  height: 80px;
+  padding: 6px;
+  box-sizing: border-box;
 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 둥근 사각형 모서리 (크기에 따라 자동 비례) */
+  border-radius: 22%;
+
+  /* 안쪽 배경: 가운데는 흰색, 테두리 쪽은 아주 연한 라벤더 그레이 */
+  background: radial-gradient(circle at center, #ffffff 55%, #ece8f0 100%);
+
+  /* 두꺼운 흰색 겉 테두리 */
+  border: 6px solid #ffffff;
+
+  /* 바깥쪽 그림자 + 안쪽 패인 그림자 */
+  box-shadow:
+    0 4px 10px rgba(120, 110, 130, 0.22),
+    inset 0 2px 6px rgba(130, 120, 140, 0.28),
+    inset 0 -2px 4px rgba(130, 120, 140, 0.12);
+}
+#navi .now{
+  /* 안쪽 배경: 가운데는 밝은 연보라, 가장자리는 살짝 진한 라벤더 */
+  background: radial-gradient(circle at center, #f3ecfa 45%, #dfcff0 100%);
+
+  /* 보라색 겉 테두리 */
+  border-color: #c3a6dc;
+
+  /* 바깥 은은한 광택 + 안쪽 연보라 테두리 라인 + 안쪽 패인 그림자 */
+  box-shadow:
+    0 4px 12px rgba(155, 118, 194, 0.32),
+    inset 0 0 0 2px #f6f0fc,
+    inset 0 2px 6px rgba(145, 110, 185, 0.3),
+    inset 0 -2px 4px rgba(145, 110, 185, 0.14);
+}
 progress{margin:20px 0}
