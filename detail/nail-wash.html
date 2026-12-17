@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>손 씻기</title>
+<link rel="stylesheet" href="../style.css">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+</head>
+<body>
+<button onclick="location.href='../index.html'">‹ 메인으로</button>
+<h1>손 씻기</h1>
+<div id="navi"><span><img src="../images/navi1.png" alt="쉐이빙 젤"></span><span><img src="../images/navi2.png" alt="면도날"></span><span><img src="../images/navi3.png" alt="전동 솔"></span><span><img src="../images/navi4.png" alt="샤워기"></span><span><img src="../images/navi5.png" alt="수건"></span><span><img src="../images/navi6.png" alt="큐티클 푸셔"></span></div>
+<progress id="bar" max="100" value="0" aria-label="지운 정도"></progress>
+<p id="msg" aria-live="polite"></p>
+<canvas id="cv" width="750" height="1000" aria-label="씻겨 줄 손"></canvas>
+<p><button id="again">처음부터</button><button id="next" hidden onclick="location.href='nail-shop.html'">새로 칠하러 가기 ›</button></p>
+<script src="fireworks.js"></script>
+<script src="nail-wash.js"></script>
+</body>
+</html>

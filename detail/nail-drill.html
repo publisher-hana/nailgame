@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>드릴 케어</title>
+<link rel="stylesheet" href="../style.css">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+</head>
+<body>
+<button onclick="location.href='../index.html'">‹ 메인으로</button>
+<h1>드릴 케어</h1>
+<progress id="bar" max="100" value="0" aria-label="지운 정도"></progress>
+<p id="msg" aria-live="polite"></p>
+<canvas id="cv" width="750" height="1000" aria-label="낡은 젤이 덮인 손"></canvas>
+<p><button id="again">처음부터</button><button id="next" hidden onclick="location.href='nail-shop.html'">새로 칠하러 가기 ›</button></p>
+<script src="fireworks.js"></script>
+<script src="nail-drill.js"></script>
+</body>
+</html>

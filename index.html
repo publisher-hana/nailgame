@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네일 놀이방</title>
+<meta name="claude:search" content="선반 메뉴에서 놀이를 골라 손가락으로 문질러 손톱에 매니큐어를 칠하는 네일아트 게임입니다. 색과 반짝이, 꽃과 별 스티커를 골라 다섯 손톱을 꾸밉니다.">
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+</head>
+<body>
+<main id="menu">
+<h1>네일 놀이방</h1>
+<p id="soon" aria-live="polite" class="main__desc">하고 싶은 놀이를 골라 보세요</p>
+<div class="case">
+  <div class="shelf">
+    <button id="go" aria-label="매니큐어 바르기">
+      <img alt="" src="./images/list1.png"></button>
+    <button id="remove" aria-label="매니큐어 지우기">
+      <img alt="" src="./images/list2.png"></button>
+  </div>
+  <div class="shelf">
+    <button id="drill" aria-label="드릴 케어">
+      <img alt="" src="./images/list3.png"></button>
+    <button id="wash" aria-label="손 씻기">
+      <img alt="" src="./images/list4.png"></button>
+  </div>
+    <div class="shelf">
+    <button id="spa" aria-label="핸드 스파">
+      <img alt="" src="./images/list5.png"></button>
+    <button id="extention" aria-label="네일 연장">
+      <img alt="" src="./images/list6.png"></button>
+  </div>
+</div>
+</main>
+<script>
+document.getElementById('go').onclick=()=>location.href='./detail/nail-shop.html';
+document.getElementById('remove').onclick=()=>location.href='./detail/nail-remove.html';
+document.getElementById('drill').onclick=()=>location.href='./detail/nail-drill.html';
+document.getElementById('wash').onclick=()=>location.href='./detail/nail-wash.html';
+document.getElementById('spa').onclick=()=>location.href='./detail/hand-spa.html';
+document.getElementById('extention').onclick=()=>location.href='./detail/nail-extention.html';
+</script>
+</body>
+</html>
