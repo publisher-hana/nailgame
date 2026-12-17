@@ -322,8 +322,8 @@ function rubAt(a0,b0,a,b){
 }
 
 // 6단계: 펜 끝으로 케이스의 파츠를 집어 손톱에 붙입니다 (엄지부터 1·2·3·4번, 새끼는 1번)
-// 엄지 1번(꽃), 검지 2번(진주), 중지 1번(꽃), 약지 4번(하트), 새끼 3번(리본)
-const PART_OF=[0,1,0,3,2],PART_W=[1.3,.8,1.35,1.15]; // 손톱마다 붙일 파츠, 파츠 크기(손톱 폭 기준)
+// 엄지 ext_part1(꽃), 검지 ext_part2(진주), 중지 ext_part3(리본), 약지 ext_part1(꽃), 새끼 ext_part4(하트)
+const PART_OF=[0,1,2,0,3],PART_W=[.55,.95,1.35,1.15]; // 손톱마다 붙일 파츠, 파츠 크기(손톱 폭 기준)
 const TRAY=[0,0],TRAY_R=82,TRAY_OFF=[64,84]; // 파츠 케이스는 펜을 따라다닙니다 (펜 끝에서 떨어진 거리)
 const moveTray=()=>{TRAY[0]=pos[0]+TRAY_OFF[0];TRAY[1]=pos[1]+TRAY_OFF[1]};
 const slot=k=>{const an=-Math.PI*.75+k*Math.PI/2;return[TRAY[0]+Math.cos(an)*TRAY_R*.52,TRAY[1]+Math.sin(an)*TRAY_R*.52]}; // 케이스 칸 가운데
