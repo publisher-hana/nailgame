@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>손톱 관리</title>
+<link rel="stylesheet" href="../style.css">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+</head>
+<body>
+<button onclick="location.href='../index.html'">‹ 메인으로</button>
+<h1>손톱 관리</h1>
+<div id="navi"><span><img src="../images/clip_navi_pusher.png" alt="푸셔"></span><span><img src="../images/clip_navi_nipper.png" alt="니퍼"></span><span><img src="../images/clip_navi_scraper.png" alt="큐티클 스크래퍼"></span><span><img src="../images/clip_navi_clipper.png" alt="손톱깎이"></span></div>
+<progress id="bar" max="100" value="0" aria-label="진행 정도"></progress>
+<p id="msg" aria-live="polite"></p>
+<canvas id="cv" width="750" height="1000" aria-label="손톱을 다듬을 손"></canvas>
+<p><button id="again">처음부터</button></p>
+<script src="fireworks.js"></script>
+<script src="nail-clip.js"></script>
+</body>
+</html>

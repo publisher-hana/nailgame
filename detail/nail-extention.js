@@ -13,12 +13,14 @@ const MSG={glue:'글루를 동그라미 속 손톱에 짜 주세요',tip:'케이
  drill:'드릴로 울퉁불퉁한 팁 가장자리를 매끈하게 다듬어 주세요',polish:'분홍 매니큐어로 손톱을 칠해 주세요',
  dot:'도트 펜으로 동그라미 자리에 콕콕 점을 찍어 주세요',
  sponge:'스펀지로 엄지와 새끼손톱 끝을 슥슥 문질러 그라데이션을 넣어 주세요',
- parts:'펜을 눌러 파츠를 집고 동그라미 속 손톱에 붙여 주세요'};
+ parts:'펜 끝으로 케이스의 반짝이는 칸을 눌러 파츠를 집고, 동그라미 속 손톱에 붙여 주세요'};
 let tips,frosts,pinks; // 팁 그림, 다듬기 전 가루 테두리, 분홍 매니큐어 그림
+let cam={cx:375,cy:470,z:1};
 let stage,i,phase,glue,tip,drill,paint,dots,grad,dabs,parts,held,ea,stars,pos,down=false,t=0;
 const paintLayer=layer(),pinkLayer=layer(); // 칠한 자리, 분홍 손톱
 
 function start(){
+ cam={cx:ANCHOR[0],cy:ANCHOR[1],z:1};
  stage=0;i=0;phase='glue';glue=EXT.map(()=>0);tip=EXT.map(()=>0);drill=EXT.map(()=>0);ea=null;stars=[];dots=DOTS.map(()=>0);grad=EXT.map(()=>0);dabs=[];parts=EXT.map(()=>0);held=null;
  paint=EXT.map(()=>new Set());paintLayer.clearRect(0,0,750,1000);
  pos=[...GLUE_REST];down=false;status()
@@ -35,6 +37,22 @@ function status(){
  document.querySelectorAll('#navi span').forEach((e,n)=>{e.className=n<stage?'done':n==stage?'now':''});
  fireworks(done)
 }
+// 카메라: 도트(4단계)와 파츠(6단계)는 지금 꾸미는 손톱을 크게 보여 줍니다. 도구와 파츠 케이스는 화면에 그대로 있습니다
+const ANCHOR=[375,470],ZOOM=2.3;
+function camGoal(){
+ if(stage==3){const k=dots.findIndex(v=>!v);if(k>=0){const n=DOTS[k][0];return{cx:toWorld(n,0,tipWH(n)[1]*.5)[0],cy:toWorld(n,0,tipWH(n)[1]*.5)[1],z:ZOOM}}}
+ if(stage==5){const n=parts.findIndex(v=>!v);if(n>=0){const[a,b]=partSpot(n);return{cx:a,cy:b+12,z:ZOOM}}}
+ return{cx:ANCHOR[0],cy:ANCHOR[1],z:1}
+}
+function camTick(){
+ const g=camGoal();
+ if(stage!=3&&stage!=5&&stage<6){cam=g;return} // 다른 단계는 손 전체 그대로
+ const k=.1;cam.cx+=(g.cx-cam.cx)*k;cam.cy+=(g.cy-cam.cy)*k;cam.z+=(g.z-cam.z)*k
+}
+const camOn=()=>x.setTransform(cam.z,0,0,cam.z,ANCHOR[0]-cam.cx*cam.z,ANCHOR[1]-cam.cy*cam.z);
+const screenOn=()=>x.setTransform(1,0,0,1,0,0);
+const toPic=([p,q])=>[(p-ANCHOR[0])/cam.z+cam.cx,(q-ANCHOR[1])/cam.z+cam.cy]; // 화면 → 그림 좌표
+
 function nextStage(){
  stage++;i=0;ea=null;down=false;
  const rest=[,DRILL_REST,BRUSH_REST,DOT_REST,SPONGE_REST,PEN_REST][stage];if(rest)pos=[...rest]; // 다 끝나면(완성) 도구 자리는 그대로 둡니다
@@ -43,12 +61,13 @@ function nextStage(){
 
 // 배경: 보라색 테이블과 하늘색 쿠션
 function room(){
+ x.setTransform(1,0,0,1,0,0);
  x.fillStyle='#c79be0';x.fillRect(0,0,750,1000);
  x.fillStyle='#d8b6ec';x.fillRect(0,0,750,110);
  x.fillStyle='#bcd8f3';x.beginPath();x.roundRect(-40,170,830,760,[170,170,0,0]);x.fill();
  x.fillStyle='#d48ae6';x.beginPath();x.ellipse(375,1010,560,250,0,0,7);x.fill()
 }
-function ring(a,b,r){x.save();x.setLineDash([10,8]);x.lineDashOffset=-t*.6;x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(a,b,r,0,7);x.stroke();x.restore()}
+function ring(a,b,r){const z=cam.z;x.save();x.setLineDash([10/z,8/z]);x.lineDashOffset=-t*.6/z;x.strokeStyle='#fff';x.lineWidth=4/z;x.beginPath();x.arc(a,b,r,0,7);x.stroke();x.restore()}
 const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
 const nailMid=n=>{const[a,b,r]=EXT[n];return[a+Math.sin(r)*30,b-Math.cos(r)*30]}; // 손톱 가운데
 // 팁 크기: 폭은 손톱과 같고, 길이는 폭의 2.6배
@@ -247,17 +266,20 @@ function brushAt(a,b){
 let press=0;
 function dotStage(){
  const k=dots.findIndex(v=>!v);
- if(k>=0)ring(DOTS[k][1],DOTS[k][2],15);
+ if(k>=0)ring(DOTS[k][1],DOTS[k][2],11); // 찍을 자리 (손톱이 크게 보이니 동그라미도 크게 보입니다)
+ screenOn();
  if(!down){pos[0]+=(DOT_REST[0]-pos[0])*.2;pos[1]+=(DOT_REST[1]-pos[1])*.2}
  if(press>0)press--;
  // 펜: 아래쪽 동그란 끝이 손가락이 가리키는 곳에 오고, 찍을 때 살짝 눌립니다
  const h=330,w=h*dotImg.width/dotImg.height,pr=press?Math.sin(press/8*Math.PI)*4:0;
  x.save();x.translate(pos[0],pos[1]+pr);x.shadowColor='#4a2d6a44';x.shadowBlur=8;x.shadowOffsetX=4;x.shadowOffsetY=6;
- x.drawImage(dotImg,-w*.015,-h*.985,w,h);x.restore()
+ x.drawImage(dotImg,-w*.015,-h*.985,w,h);x.restore();
+ camOn()
 }
-function dotAt(a,b){
+function dotAt(a0,b0){
+ const[a,b]=toPic([a0,b0]); // 펜 끝(화면)을 손 그림 좌표로
  // 아직 안 찍은 자리 중 펜 끝에서 가장 가까운 곳에 찍습니다
- let best=-1,bd=22;
+ let best=-1,bd=16;
  DOTS.forEach(([,p,q],k)=>{const d=Math.hypot(p-a,q-b);if(!dots[k]&&d<bd){bd=d;best=k}});
  if(best<0)return;
  dots[best]=t||1;press=8;
@@ -324,8 +346,7 @@ function rubAt(a0,b0,a,b){
 // 6단계: 펜 끝으로 케이스의 파츠를 집어 손톱에 붙입니다 (엄지부터 1·2·3·4번, 새끼는 1번)
 // 엄지 ext_part1(꽃), 검지 ext_part2(진주), 중지 ext_part3(리본), 약지 ext_part1(꽃), 새끼 ext_part4(하트)
 const PART_OF=[0,1,2,0,3],PART_W=[.55,.95,1.35,1.15]; // 손톱마다 붙일 파츠, 파츠 크기(손톱 폭 기준)
-const TRAY=[0,0],TRAY_R=82,TRAY_OFF=[64,84]; // 파츠 케이스는 펜을 따라다닙니다 (펜 끝에서 떨어진 거리)
-const moveTray=()=>{TRAY[0]=pos[0]+TRAY_OFF[0];TRAY[1]=pos[1]+TRAY_OFF[1]};
+const TRAY=[610,880],TRAY_R=90; // 파츠 케이스는 오른쪽 아래에 그대로 있고, 펜만 움직입니다
 const slot=k=>{const an=-Math.PI*.75+k*Math.PI/2;return[TRAY[0]+Math.cos(an)*TRAY_R*.52,TRAY[1]+Math.sin(an)*TRAY_R*.52]}; // 케이스 칸 가운데
 const partSpot=n=>toWorld(n,0,tipWH(n)[1]*.42);
 function drawPart(k,a,b,w,r=0,pop=1){
@@ -344,8 +365,9 @@ function drawParts(){
 function partsStage(){
  const n=parts.findIndex(v=>!v);
  if(!down){pos[0]+=(PEN_REST[0]-pos[0])*.2;pos[1]+=(PEN_REST[1]-pos[1])*.2}
- moveTray();
- // 동그란 파츠 케이스 (네 칸)
+ if(n>=0){const[a,b]=partSpot(n);ring(a,b,EXT[n][3]*1.6+6)} // 붙일 손톱 (크게 보이는 손 위)
+ screenOn();
+// 동그란 파츠 케이스 (네 칸)
  x.save();x.shadowColor='#4a2d6a55';x.shadowBlur=14;x.shadowOffsetY=8;
  x.fillStyle='#efe9e4';x.beginPath();x.arc(...TRAY,TRAY_R,0,7);x.fill();x.restore();
  x.fillStyle='#f8f4f0';x.beginPath();x.arc(...TRAY,TRAY_R-9,0,7);x.fill();
@@ -358,25 +380,30 @@ function partsStage(){
   x.fillStyle='#fff';x.font='bold 14px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k+1,na,nb+1)}
  x.textBaseline='alphabetic';
  if(n>=0){
-  if(held==null){const[a,b]=slot(PART_OF[n]);ring(a,b,28)} // 이번에 집을 칸
-  const[a,b]=partSpot(n);ring(a,b,EXT[n][3]*1.6+6) // 붙일 손톱
+  if(held==null){const[a,b]=slot(PART_OF[n]);x.save();x.setLineDash([9,6]);x.lineDashOffset=-t*.6;x.strokeStyle="#ff3d8b";x.lineWidth=5;x.beginPath();x.arc(a,b,30+Math.sin(t/8)*3,0,7);x.stroke();x.restore()} // 이번에 집을 칸 (분홍 점선이 반짝여요)
  }
  // 펜: 초록 왁스 끝이 손가락이 가리키는 곳에 오고, 집은 파츠가 끝에 붙어 다닙니다
  const h=340,w=h*penImg.width/penImg.height;
  x.save();x.translate(...pos);x.rotate(-.6);x.shadowColor='#4a2d6a44';x.shadowBlur=8;x.shadowOffsetX=5;x.shadowOffsetY=6;
  x.drawImage(penImg,-w/2,-2,w,h);x.restore();
- if(held!=null)drawPart(held,pos[0],pos[1]-6,held==1?26:36)
+ if(held!=null&&n>=0){ // 집은 파츠는 펜 끝에 붙어 다닙니다 (손톱에 붙을 크기 그대로)
+  const sz=EXT[n][3]*2.1*PART_W[held]*cam.z;drawPart(held,pos[0],pos[1]-sz*.25,sz,EXT[n][2])
+ }
+ camOn()
 }
 function partsDown(p){
  const n=parts.findIndex(v=>!v);if(n<0)return;
- // 케이스가 펜과 함께 다니므로, 누르면 펜 끝이 케이스에서 이번 파츠를 바로 집습니다
- if(held==null){moveTray();const k=PART_OF[n];held=k;sparkle(...slot(k))}
- partsMove(p)
+partsMove(p)
 }
 function partsMove(p){
- const n=parts.findIndex(v=>!v);if(n<0||held==null)return;
- const[a,b]=partSpot(n);
- if(Math.hypot(p[0]-a,p[1]-b)>EXT[n][3]*1.6+10)return;
+ const n=parts.findIndex(v=>!v);if(n<0)return;
+ if(held==null){ // 펜 끝을 케이스의 이번 칸에 대면 파츠를 집습니다
+  const k=PART_OF[n],[sa,sb]=slot(k);
+  if(Math.hypot(p[0]-sa,p[1]-sb)<40){held=k;sparkle(...toPic([sa,sb]))}
+  return
+ }
+ const[a,b]=partSpot(n),q=toPic(p); // 펜 끝(화면)을 손 그림 좌표로
+ if(Math.hypot(q[0]-a,q[1]-b)>EXT[n][3]*1.6+10)return;
  parts[n]=t||1;held=null;sparkle(a,b,['#fff','#ffd1ef','#ffe08a']);
  if(parts.every(v=>v)){status();nextStage();return}
  status()
@@ -384,7 +411,7 @@ function partsMove(p){
 
 function loop(){
  t++;
- room();
+ room();camTick();camOn();
  x.save();x.shadowColor='#4a2d6a55';x.shadowBlur=30;x.shadowOffsetX=10;x.shadowOffsetY=16;x.drawImage(hand,0,0);x.restore();
  drawNails();
  if(stage==0)tipStage();
@@ -394,8 +421,8 @@ function loop(){
  else if(stage==4)spongeStage();
  else if(stage==5)partsStage();
  else{
-  x.font='44px sans-serif';x.textAlign='center';
-  [[110,420],[590,200],[660,600],[170,780]].forEach(([a,b],n)=>x.fillText('✨',a,b+Math.sin(t*.08+n)*6))
+  screenOn();x.font='44px sans-serif';x.textAlign='center';
+  [[110,420],[590,200],[660,600],[170,780]].forEach(([a,b],n)=>x.fillText('✨',a,b+Math.sin(t*.08+n)*6));camOn()
  }
  stars=stars.filter(s=>{s.a+=s.u;s.b+=s.v;s.v+=.3;x.fillStyle=s.c;x.beginPath();x.arc(s.a,s.b,2.5,0,7);x.fill();return--s.life>0});
  requestAnimationFrame(loop)

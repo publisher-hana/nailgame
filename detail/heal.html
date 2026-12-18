@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>반지 빼고 치료하기</title>
+<link rel="stylesheet" href="../style.css">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+</head>
+<body>
+<button onclick="location.href='../index.html'">‹ 메인으로</button>
+<h1>반지 빼고 치료하기</h1>
+<div id="navi"><span><img src="../images/ext_navi_drill.png" alt="드릴"></span><span><img src="../images/heal_navi2.png" alt="소독 스프레이"></span><span><img src="../images/heal_navi3.png" alt="핀셋 솜"></span><span><img src="../images/heal_navi4.png" alt="연고"></span><span><img src="../images/navi3.png" alt="전동 솔"></span><span><img src="../images/navi4.png" alt="샤워기"></span><span><img src="../images/navi5.png" alt="수건"></span></div>
+<progress id="bar" max="100" value="0" aria-label="진행 정도"></progress>
+<p id="msg" aria-live="polite"></p>
+<canvas id="cv" width="750" height="1000" aria-label="반지가 끼어 부은 손"></canvas>
+<p><button id="again">처음부터</button></p>
+<script src="fireworks.js"></script>
+<script src="heal.js"></script>
+</body>
+</html>
