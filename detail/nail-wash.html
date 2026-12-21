@@ -6,16 +6,17 @@
 <title>손 씻기</title>
 <link rel="stylesheet" href="../style.css">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>.stage{display:inline-block;vertical-align:top;line-height:0;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.55) 0 7%,transparent 7.5%),radial-gradient(circle at 88% 30%,rgba(255,255,255,.45) 0 9%,transparent 9.5%),radial-gradient(circle at 8% 70%,rgba(255,255,255,.35) 0 6%,transparent 6.5%),radial-gradient(circle at 92% 82%,rgba(255,255,255,.4) 0 8%,transparent 8.5%),linear-gradient(160deg,#e9d4fb,#c9a6ef 60%,#b88fe6);box-shadow:0 10px 24px rgba(120,100,140,.2)}.stage{width:min(100%,560px,(100vh - 170px)*.75)}.stage canvas{display:block;width:100%;height:auto}</style>
 </head>
 <body>
 <button onclick="location.href='../index.html'">‹ 메인으로</button>
 <h1>손 씻기</h1>
-<div id="navi"><span><img src="../images/navi1.png" alt="쉐이빙 젤"></span><span><img src="../images/navi2.png" alt="면도날"></span><span><img src="../images/navi3.png" alt="전동 솔"></span><span><img src="../images/navi4.png" alt="샤워기"></span><span><img src="../images/navi5.png" alt="수건"></span><span><img src="../images/navi6.png" alt="큐티클 푸셔"></span></div>
+<div id="navi"><span><img src="../images/navi1.png" alt="쉐이빙 젤"></span><span><img src="../images/navi2.png" alt="면도날"></span><span><img src="../images/navi-cleanser.png" alt="클렌저"></span><span><img src="../images/navi3.png" alt="전동 솔"></span><span><img src="../images/navi4.png" alt="샤워기"></span><span><img src="../images/navi5.png" alt="수건"></span><span><img src="../images/navi6.png" alt="큐티클 푸셔"></span></div>
 <progress id="bar" max="100" value="0" aria-label="지운 정도"></progress>
 <p id="msg" aria-live="polite"></p>
-<canvas id="cv" width="750" height="1000" aria-label="씻겨 줄 손"></canvas>
+<div class="stage"><canvas id="cv" width="750" height="1000" aria-label="씻겨 줄 손"></canvas></div>
 <p><button id="again">처음부터</button><button id="next" hidden onclick="location.href='nail-shop.html'">새로 칠하러 가기 ›</button></p>
 <script src="fireworks.js"></script>
-<script src="nail-wash.js"></script>
+<script src="nail-wash.js?v=8"></script>
 </body>
 </html>
